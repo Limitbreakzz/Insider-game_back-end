@@ -9,7 +9,7 @@ export function resolveCorsOrigin(): boolean | string[] {
   if (!raw || raw === '*') return true;
   return raw
     .split(',')
-    .map((o) => o.trim())
+    .map((o) => o.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 }
 
