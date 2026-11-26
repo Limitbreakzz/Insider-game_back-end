@@ -10,6 +10,7 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   roleRevealDurationSec: 30,
   votingDurationSec: 90,
   votingMode: 'TWO_STAGE', // Official Oink Games two-stage vote (Guesser Yes/No -> Suspect)
+  controlMode: 'AUTO', // AUTO | NARRATOR | MANUAL_HOST
   masterCanVote: true, // Official Oink Games: Master votes too (cannot be voted for)
   wordCategory: 'ALL',
 };
@@ -42,6 +43,12 @@ export function sanitizeConfigUpdate(
       patch.votingMode === 'TWO_STAGE' || patch.votingMode === 'DIRECT'
         ? patch.votingMode
         : current.votingMode,
+    controlMode:
+      patch.controlMode === 'AUTO' ||
+      patch.controlMode === 'NARRATOR' ||
+      patch.controlMode === 'MANUAL_HOST'
+        ? patch.controlMode
+        : current.controlMode,
     masterCanVote:
       typeof patch.masterCanVote === 'boolean' ? patch.masterCanVote : current.masterCanVote,
     wordCategory:

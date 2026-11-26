@@ -14,6 +14,8 @@ export type VotingMode = 'TWO_STAGE' | 'DIRECT';
 
 export type VotingStage = 'GUESSER_VOTE' | 'SUSPECT_VOTE';
 
+export type ControlMode = 'AUTO' | 'NARRATOR' | 'MANUAL_HOST';
+
 export type GameOutcome = 'COMMONERS_WIN' | 'INSIDER_WIN' | 'ALL_LOSE';
 
 export type WordCategory = 'ALL' | 'EVERYDAY' | 'FOOD' | 'NATURE' | 'PLACES' | 'CONCEPTS';
@@ -28,6 +30,7 @@ export interface GameConfig {
   roleRevealDurationSec: number;
   votingDurationSec: number;
   votingMode: VotingMode;
+  controlMode: ControlMode;
   masterCanVote: boolean;
   wordCategory: WordCategory;
 }

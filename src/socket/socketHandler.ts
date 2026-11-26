@@ -320,6 +320,37 @@ export function registerSocketHandlers(io: Server, roomService: RoomService): vo
       }
     );
 
+    socket.on('game:advancePhase', (ack?: (res: SocketAck) => void) => {
+      try {
+        const { room, player } = roomService.getBinding(socket.id);
+        const transition = roomService.engine.hostAdvancePhase(room, player.id);
+        roomService.applyPhaseTimer(room, transition, syncWithBots);
+        syncWithBots(room);
+        replyOk(ack);
+      } catch (err) {
+        replyErr(ack, err);
+      }
+    });
+
+    socket.on(
+      'question:markGuesser',
+      (payload: { guesserPlayerId?: string }, ack?: (res: SocketAck) => void) => {
+        try {
+          const { room, player } = roomService.getBinding(socket.id);
+          const transition = roomService.engine.hostMarkGuesser(
+            room,
+            player.id,
+            String(payload?.guesserPlayerId ?? '')
+          );
+          roomService.applyPhaseTimer(room, transition, syncWithBots);
+          syncWithBots(room);
+          replyOk(ack);
+        } catch (err) {
+          replyErr(ack, err);
+        }
+      }
+    );
+
     socket.on('game:playAgain', (ack?: (res: SocketAck) => void) => {
       try {
         const { room, player } = roomService.getBinding(socket.id);

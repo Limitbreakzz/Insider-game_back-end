@@ -85,11 +85,24 @@ function cryptoShuffle<T>(items: T[]): T[] {
 export class GameEngine {
   /**
    * Assigns 1 Master, 1 Insider, and remaining Commoners using cryptographic randomness.
+   * In MANUAL_HOST mode, the room Host is guaranteed to be Master so they can moderate the table.
    */
   assignRoles(room: ServerRoom): void {
     const playerList = Array.from(room.players.values());
     if (playerList.length < room.config.minPlayers) {
-      throw new Error(`At least ${room.config.minPlayers} players are required to start.`);
+      throw new Error(`ต้องมีผู้เล่นอย่างน้อย ${room.config.minPlayers} คนจึงจะเริ่มเกมได้`);
+    }
+
+    if (room.config.controlMode === 'MANUAL_HOST') {
+      const host = playerList.find((p) => p.isHost) ?? playerList[0];
+      const others = cryptoShuffle(playerList.filter((p) => p.id !== host.id));
+      host.role = 'MASTER';
+      host.isReady = false;
+      others.forEach((player, index) => {
+        player.role = index === 0 ? 'INSIDER' : 'COMMONER';
+        player.isReady = false;
+      });
+      return;
     }
 
     const shuffled = cryptoShuffle(playerList);
@@ -276,6 +289,47 @@ export class GameEngine {
     }
 
     return { changed: true };
+  }
+
+  /**
+   * In MANUAL_HOST mode, lets the Host/Master advance ROLE_REVEAL -> QUESTION or DISCUSSION -> VOTING.
+   */
+  hostAdvancePhase(room: ServerRoom, requesterId: string): PhaseTransitionResult {
+    const requester = room.players.get(requesterId);
+    if (!requester || !requester.isHost) {
+      throw new Error('เฉพาะหัวหน้าห้องเท่านั้นที่ข้ามเฟสได้');
+    }
+    if (room.config.controlMode !== 'MANUAL_HOST') {
+      throw new Error('ใช้ได้เฉพาะในโหมดหัวหน้าห้องคุมเกมเท่านั้น');
+    }
+    if (room.phase === 'ROLE_REVEAL') {
+      return this.enterQuestionPhase(room);
+    }
+    if (room.phase === 'DISCUSSION') {
+      return this.enterVotingPhase(room);
+    }
+    throw new Error('ไม่สามารถข้ามเฟสปัจจุบันได้');
+  }
+
+  /**
+   * In MANUAL_HOST mode, lets the Host/Master select who shouted the correct word in person.
+   */
+  hostMarkGuesser(room: ServerRoom, requesterId: string, guesserPlayerId: string): PhaseTransitionResult {
+    const requester = room.players.get(requesterId);
+    if (!requester || !requester.isHost || requester.role !== 'MASTER') {
+      throw new Error('เฉพาะหัวหน้าห้องที่เป็นมาสเตอร์เท่านั้นที่ระบุคนทายถูกได้');
+    }
+    if (room.config.controlMode !== 'MANUAL_HOST') {
+      throw new Error('ใช้ได้เฉพาะในโหมดหัวหน้าห้องคุมเกมเท่านั้น');
+    }
+    if (room.phase !== 'QUESTION') {
+      throw new Error('สามารถระบุคนทายถูกได้เฉพาะในเฟสถาม-ตอบเท่านั้น');
+    }
+    const guesser = room.players.get(guesserPlayerId);
+    if (!guesser || guesser.role === 'MASTER') {
+      throw new Error('กรุณาเลือกผู้เล่นที่ไม่ใช่มาสเตอร์');
+    }
+    return this.handleWordDiscovered(room, guesser.id);
   }
 
   handleWordDiscovered(room: ServerRoom, guesserId: string): PhaseTransitionResult {
