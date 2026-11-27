@@ -11,7 +11,7 @@ export const DEFAULT_GAME_CONFIG: GameConfig = {
   votingDurationSec: 90,
   votingMode: 'TWO_STAGE', // Official Oink Games two-stage vote (Guesser Yes/No -> Suspect)
   controlMode: 'AUTO', // AUTO | NARRATOR | MANUAL_HOST
-  masterCanVote: true, // Official Oink Games: Master votes too (cannot be voted for)
+  masterCanVote: false, // Master knows who the Insider is, so Master does not vote by default
   wordCategory: 'ALL',
 };
 

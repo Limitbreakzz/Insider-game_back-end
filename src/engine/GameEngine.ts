@@ -128,7 +128,13 @@ export class GameEngine {
       throw new Error('Game has already started.');
     }
     if (room.players.size < room.config.minPlayers) {
-      throw new Error(`Need at least ${room.config.minPlayers} players to start.`);
+      throw new Error(`ต้องมีผู้เล่นอย่างน้อย ${room.config.minPlayers} คนจึงจะเริ่มเกมได้`);
+    }
+    const unreadyGuests = Array.from(room.players.values()).filter(
+      (p) => !p.isHost && !p.isReady
+    );
+    if (unreadyGuests.length > 0) {
+      throw new Error(`รอผู้เล่นทุกคนกดพร้อมก่อนเริ่มเกม (ยังไม่พร้อม ${unreadyGuests.length} คน)`);
     }
 
     room.roundNumber += 1;
@@ -704,6 +710,9 @@ export class GameEngine {
 
     const canSeeSecretWord =
       isResult || viewer.role === 'MASTER' || viewer.role === 'INSIDER';
+    const insiderPlayer = !isLobby ? this.findPlayerByRole(room, 'INSIDER') : undefined;
+    const knownInsiderName =
+      !isLobby && viewer.role === 'MASTER' ? (insiderPlayer?.name ?? null) : null;
 
     const players: PublicPlayer[] = Array.from(room.players.values()).map((p) => {
       const publicPlayer: PublicPlayer = {
@@ -750,6 +759,7 @@ export class GameEngine {
         isHost: viewer.isHost,
         role: isLobby ? null : viewer.role,
         secretWord: canSeeSecretWord ? room.secretWord : null,
+        knownInsiderName,
       },
       players,
       timer: timerState,

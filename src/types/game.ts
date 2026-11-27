@@ -122,6 +122,8 @@ export interface ClientGameState {
     isHost: boolean;
     role: Role | null;
     secretWord: string | null;
+    /** Populated ONLY for the Master during active rounds so Master knows who the Insider is. Always null for Commoners and Insider. */
+    knownInsiderName: string | null;
   };
   players: PublicPlayer[];
   timer: TimerState;
