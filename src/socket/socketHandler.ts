@@ -182,6 +182,21 @@ export function registerSocketHandlers(io: Server, roomService: RoomService): vo
       }
     );
 
+    socket.on(
+      'room:updateCustomWords',
+      (payload: { words?: string[] }, ack?: (res: SocketAck) => void) => {
+        try {
+          const { room, player } = roomService.getBinding(socket.id);
+          const list = Array.isArray(payload?.words) ? payload.words : [];
+          roomService.updateCustomWords(room.code, player.id, list);
+          broadcastRoomState(room);
+          replyOk(ack);
+        } catch (err) {
+          replyErr(ack, err);
+        }
+      }
+    );
+
     socket.on('game:start', (ack?: (res: SocketAck) => void) => {
       try {
         const { room, player } = roomService.getBinding(socket.id);

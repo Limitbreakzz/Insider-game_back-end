@@ -48,6 +48,7 @@ export interface ServerRoom {
   players: Map<string, ServerPlayer>;
   secretWord: string | null;
   lastSecretWord: string | null;
+  customWords: string[];
   questionStartedAt: number | null;
   questionElapsedSec: number;
   questions: QuestionEntry[];
@@ -140,7 +141,11 @@ export class GameEngine {
     room.questionElapsedSec = 0;
 
     this.assignRoles(room);
-    room.secretWord = pickRandomWord(room.config.wordCategory, room.lastSecretWord);
+    room.secretWord = pickRandomWord(
+      room.config.wordCategory,
+      room.lastSecretWord,
+      room.customWords
+    );
     room.lastSecretWord = room.secretWord;
     room.phase = 'ROLE_REVEAL';
 
@@ -751,6 +756,8 @@ export class GameEngine {
       questions: room.questions.map((q) => ({ ...q })),
       messages: room.messages.map((m) => ({ ...m })),
       guesserId: room.guesserId,
+      customWordCount: room.customWords.length,
+      customWords: isLobby && viewer.isHost ? [...room.customWords] : [],
       voting,
       result: isResult && room.result ? { ...room.result } : null,
     };

@@ -88,6 +88,7 @@ export class RoomService {
       players: new Map([[playerId, host]]),
       secretWord: null,
       lastSecretWord: null,
+      customWords: [],
       questionStartedAt: null,
       questionElapsedSec: 0,
       questions: [],
@@ -301,6 +302,37 @@ export class RoomService {
     }
 
     room.config = sanitizeConfigUpdate(room.config, patch);
+    return room;
+  }
+
+  updateCustomWords(roomCode: string, requesterId: string, rawWords: string[]): ServerRoom {
+    const room = this.getRoomOrThrow(roomCode);
+    const requester = room.players.get(requesterId);
+    if (!requester || !requester.isHost) {
+      throw new Error('เฉพาะหัวหน้าห้องเท่านั้นที่เพิ่มคำลับเองได้');
+    }
+    if (room.phase !== 'LOBBY') {
+      throw new Error('เพิ่มคำลับเองได้เฉพาะในห้องล็อบบี้เท่านั้น');
+    }
+
+    const seen = new Set<string>();
+    const cleaned: string[] = [];
+    for (const item of rawWords) {
+      const word = String(item ?? '').trim().replace(/\s+/g, ' ');
+      if (!word || word.length > 40) continue;
+      const key = word.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      cleaned.push(word);
+      if (cleaned.length >= 50) break;
+    }
+
+    room.customWords = cleaned;
+    if (cleaned.length > 0 && room.config.wordCategory !== 'CUSTOM') {
+      room.config.wordCategory = 'CUSTOM';
+    } else if (cleaned.length === 0 && room.config.wordCategory === 'CUSTOM') {
+      room.config.wordCategory = 'ALL';
+    }
     return room;
   }
 

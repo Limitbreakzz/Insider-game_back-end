@@ -18,7 +18,7 @@ export type ControlMode = 'AUTO' | 'NARRATOR' | 'MANUAL_HOST';
 
 export type GameOutcome = 'COMMONERS_WIN' | 'INSIDER_WIN' | 'ALL_LOSE';
 
-export type WordCategory = 'ALL' | 'EVERYDAY' | 'FOOD' | 'NATURE' | 'PLACES' | 'CONCEPTS';
+export type WordCategory = 'ALL' | 'EVERYDAY' | 'FOOD' | 'NATURE' | 'PLACES' | 'CONCEPTS' | 'CUSTOM';
 
 export interface GameConfig {
   minPlayers: number;
@@ -128,6 +128,9 @@ export interface ClientGameState {
   questions: QuestionEntry[];
   messages: DiscussionMessage[];
   guesserId: string | null;
+  customWordCount: number;
+  /** Only populated for the Host while in LOBBY. Always empty for other players or active rounds. */
+  customWords: string[];
   voting: PublicVotingState | null;
   result: GameResult | null;
 }
