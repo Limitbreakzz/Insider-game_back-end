@@ -53,9 +53,7 @@ export function sanitizeConfigUpdate(
       typeof patch.masterCanVote === 'boolean' ? patch.masterCanVote : current.masterCanVote,
     wordCategory:
       patch.wordCategory &&
-      ['ALL', 'EVERYDAY', 'FOOD', 'NATURE', 'PLACES', 'CONCEPTS', 'CUSTOM'].includes(
-        patch.wordCategory
-      )
+      ['ALL', 'EVERYDAY', 'FOOD', 'NATURE', 'PLACES', 'CONCEPTS'].includes(patch.wordCategory)
         ? patch.wordCategory
         : current.wordCategory,
   };

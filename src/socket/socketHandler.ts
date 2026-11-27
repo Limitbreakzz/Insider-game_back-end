@@ -183,12 +183,11 @@ export function registerSocketHandlers(io: Server, roomService: RoomService): vo
     );
 
     socket.on(
-      'room:updateCustomWords',
-      (payload: { words?: string[] }, ack?: (res: SocketAck) => void) => {
+      'room:setCustomWord',
+      (payload: { word?: string }, ack?: (res: SocketAck) => void) => {
         try {
           const { room, player } = roomService.getBinding(socket.id);
-          const list = Array.isArray(payload?.words) ? payload.words : [];
-          roomService.updateCustomWords(room.code, player.id, list);
+          roomService.setCustomWord(room.code, player.id, String(payload?.word ?? ''));
           broadcastRoomState(room);
           replyOk(ack);
         } catch (err) {

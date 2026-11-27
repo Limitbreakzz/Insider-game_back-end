@@ -133,7 +133,7 @@ export class BotManager {
             if (room.phase !== 'QUESTION') return;
             const liveQ = room.questions.find((item) => item.id === q.id);
             if (!liveQ || liveQ.answer !== null) return;
-            const choices: AnswerType[] = ['YES', 'NO', 'NO', 'YES', 'UNKNOWN'];
+            const choices: AnswerType[] = ['YES', 'NO', 'NO', 'YES', 'MAYBE', 'UNKNOWN'];
             const pick = choices[crypto.randomInt(0, choices.length)];
             try {
               const transition = roomService.engine.answerQuestion(room, masterBot.id, q.id, pick);

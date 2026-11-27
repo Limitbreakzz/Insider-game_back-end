@@ -97,21 +97,9 @@ export const WORD_BANK: WordEntry[] = [
   { word: 'ความสามัคคี', category: 'CONCEPTS' },
 ];
 
-export function pickRandomWord(
-  category: WordCategory,
-  excludeWord?: string | null,
-  customWords: string[] = []
-): string {
-  if (category === 'CUSTOM' && customWords.length > 0) {
-    const filteredCustom = excludeWord
-      ? customWords.filter((w) => w.toLowerCase() !== excludeWord.toLowerCase())
-      : customWords;
-    const candidates = filteredCustom.length > 0 ? filteredCustom : customWords;
-    return candidates[Math.floor(Math.random() * candidates.length)];
-  }
-
+export function pickRandomWord(category: WordCategory, excludeWord?: string | null): string {
   const pool =
-    category === 'ALL' || category === 'CUSTOM'
+    category === 'ALL'
       ? WORD_BANK
       : WORD_BANK.filter((entry) => entry.category === category);
 

@@ -48,7 +48,7 @@ export interface ServerRoom {
   players: Map<string, ServerPlayer>;
   secretWord: string | null;
   lastSecretWord: string | null;
-  customWords: string[];
+  customWord: string;
   questionStartedAt: number | null;
   questionElapsedSec: number;
   questions: QuestionEntry[];
@@ -147,11 +147,10 @@ export class GameEngine {
     room.questionElapsedSec = 0;
 
     this.assignRoles(room);
-    room.secretWord = pickRandomWord(
-      room.config.wordCategory,
-      room.lastSecretWord,
-      room.customWords
-    );
+    const fixedWord = room.customWord.trim();
+    room.secretWord = fixedWord
+      ? fixedWord
+      : pickRandomWord(room.config.wordCategory, room.lastSecretWord);
     room.lastSecretWord = room.secretWord;
     room.phase = 'ROLE_REVEAL';
 
@@ -280,7 +279,7 @@ export class GameEngine {
       throw new Error('Only the Master can answer questions.');
     }
 
-    if (!['YES', 'NO', 'UNKNOWN', 'CORRECT'].includes(answer)) {
+    if (!['YES', 'NO', 'MAYBE', 'UNKNOWN', 'CORRECT'].includes(answer)) {
       throw new Error('Invalid answer type.');
     }
 
@@ -672,6 +671,7 @@ export class GameEngine {
 
     room.phase = 'LOBBY';
     room.secretWord = null;
+    room.customWord = '';
     room.questionStartedAt = null;
     room.questionElapsedSec = 0;
     room.questions = [];
@@ -766,8 +766,8 @@ export class GameEngine {
       questions: room.questions.map((q) => ({ ...q })),
       messages: room.messages.map((m) => ({ ...m })),
       guesserId: room.guesserId,
-      customWordCount: room.customWords.length,
-      customWords: isLobby && viewer.isHost ? [...room.customWords] : [],
+      hasCustomWord: room.customWord.trim().length > 0,
+      customWord: isLobby && viewer.isHost ? room.customWord : '',
       voting,
       result: isResult && room.result ? { ...room.result } : null,
     };

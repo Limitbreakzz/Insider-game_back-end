@@ -8,7 +8,7 @@ export type GamePhase =
   | 'VOTING'
   | 'RESULT';
 
-export type AnswerType = 'YES' | 'NO' | 'UNKNOWN' | 'CORRECT';
+export type AnswerType = 'YES' | 'NO' | 'MAYBE' | 'UNKNOWN' | 'CORRECT';
 
 export type VotingMode = 'TWO_STAGE' | 'DIRECT';
 
@@ -18,7 +18,7 @@ export type ControlMode = 'AUTO' | 'NARRATOR' | 'MANUAL_HOST';
 
 export type GameOutcome = 'COMMONERS_WIN' | 'INSIDER_WIN' | 'ALL_LOSE';
 
-export type WordCategory = 'ALL' | 'EVERYDAY' | 'FOOD' | 'NATURE' | 'PLACES' | 'CONCEPTS' | 'CUSTOM';
+export type WordCategory = 'ALL' | 'EVERYDAY' | 'FOOD' | 'NATURE' | 'PLACES' | 'CONCEPTS';
 
 export interface GameConfig {
   minPlayers: number;
@@ -130,9 +130,9 @@ export interface ClientGameState {
   questions: QuestionEntry[];
   messages: DiscussionMessage[];
   guesserId: string | null;
-  customWordCount: number;
+  hasCustomWord: boolean;
   /** Only populated for the Host while in LOBBY. Always empty for other players or active rounds. */
-  customWords: string[];
+  customWord: string;
   voting: PublicVotingState | null;
   result: GameResult | null;
 }
