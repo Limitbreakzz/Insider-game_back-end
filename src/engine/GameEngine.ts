@@ -74,18 +74,10 @@ export function normalizeWord(input: string): string {
     .replace(/\s+/g, ' ');
 }
 
-function cryptoShuffle<T>(items: T[]): T[] {
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = crypto.randomInt(0, i + 1);
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
 export class GameEngine {
   /**
-   * Assigns 1 Master, 1 Insider, and remaining Commoners using cryptographic randomness.
+   * Assigns 1 Master, 1 Insider (randomly chosen from all players excluding Master),
+   * and remaining Commoners using cryptographic randomness.
    * In MANUAL_HOST mode, the room Host is guaranteed to be Master so they can moderate the table.
    */
   assignRoles(room: ServerRoom): void {
@@ -94,29 +86,24 @@ export class GameEngine {
       throw new Error(`ต้องมีผู้เล่นอย่างน้อย ${room.config.minPlayers} คนจึงจะเริ่มเกมได้`);
     }
 
-    if (room.config.controlMode === 'MANUAL_HOST') {
-      const host = playerList.find((p) => p.isHost) ?? playerList[0];
-      const others = cryptoShuffle(playerList.filter((p) => p.id !== host.id));
-      host.role = 'MASTER';
-      host.isReady = false;
-      others.forEach((player, index) => {
-        player.role = index === 0 ? 'INSIDER' : 'COMMONER';
-        player.isReady = false;
-      });
-      return;
-    }
+    const master =
+      room.config.controlMode === 'MANUAL_HOST'
+        ? (playerList.find((p) => p.isHost) ?? playerList[0])
+        : playerList[crypto.randomInt(0, playerList.length)];
 
-    const shuffled = cryptoShuffle(playerList);
-    shuffled.forEach((player, index) => {
-      if (index === 0) {
+    const nonMasterPlayers = playerList.filter((p) => p.id !== master.id);
+    const insider = nonMasterPlayers[crypto.randomInt(0, nonMasterPlayers.length)];
+
+    for (const player of playerList) {
+      if (player.id === master.id) {
         player.role = 'MASTER';
-      } else if (index === 1) {
+      } else if (player.id === insider.id) {
         player.role = 'INSIDER';
       } else {
         player.role = 'COMMONER';
       }
       player.isReady = false;
-    });
+    }
   }
 
   startGame(room: ServerRoom, requesterId: string): PhaseTransitionResult {
